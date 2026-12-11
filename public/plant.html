@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Interactive Botanical Plant Widget</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent !important;
+            overflow: hidden;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .display-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Tactile 3D Card Container */
+        .botanical-card {
+            box-shadow:
+                0 25px 50px -12px rgba(6, 78, 59, 0.25),
+                0 0 0 1px rgba(15, 23, 42, 0.08),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+        }
+
+        /* Custom 3D Tactile Range Slider */
+        .vitality-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 20px;
+            border-radius: 999px;
+            background: linear-gradient(90deg,
+                    #78350f 0%,
+                    #b45309 20%,
+                    #eab308 42%,
+                    #84cc16 68%,
+                    #10b981 88%,
+                    #059669 100%);
+            box-shadow:
+                inset 0 3px 6px rgba(0, 0, 0, 0.35),
+                0 2px 0 rgba(255, 255, 255, 0.8);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .vitality-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 60%, #cbd5e1 100%);
+            border: 3px solid #0f172a;
+            box-shadow:
+                0 6px 12px rgba(15, 23, 42, 0.3),
+                inset 0 2px 3px rgba(255, 255, 255, 0.9);
+            cursor: grab;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+        }
+
+        .vitality-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.14);
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.45);
+        }
+
+        .vitality-slider::-webkit-slider-thumb:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .vitality-slider::-moz-range-thumb {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 60%, #cbd5e1 100%);
+            border: 3px solid #0f172a;
+            box-shadow: 0 6px 12px rgba(15, 23, 42, 0.3);
+            cursor: grab;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 3D Action Buttons */
+        .tactile-btn {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .tactile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .tactile-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.2);
+        }
+
+        /* Sun God-Rays Rotation */
+        @keyframes slowSunSpin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .god-rays {
+            transform-origin: 360px 40px;
+            animation: slowSunSpin 38s linear infinite;
+        }
+    
+        /* Embedded Dashboard Mode */
+        body.is-embedded {
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            min-height: auto !important;
+            display: flex;
+            justify-content: center;
+        }
+
+        body.is-embedded #standaloneTopBar {
+            display: none !important;
+        }
+
+        body.is-embedded #flora-widget-card {
+            box-shadow: none !important;
+            border-radius: inherit !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+    <style>
+        *,
+        ::before,
+        ::after {
+            --tw-border-spacing-x: 0;
+            --tw-border-spacing-y: 0;
+            --tw-translate-x: 0;
+            --tw-translate-y: 0;
+            --tw-rotate: 0;
+            --tw-skew-x: 0;
+            --tw-skew-y: 0;
+            --tw-scale-x: 1;
+            --tw-scale-y: 1;
+            --tw-pan-x: ;
+            --tw-pan-y: ;
+            --tw-pinch-zoom: ;
+            --tw-scroll-snap-strictness: proximity;
+            --tw-gradient-from-position: ;
+            --tw-gradient-via-position: ;
+            --tw-gradient-to-position: ;
+            --tw-ordinal: ;
+            --tw-slashed-zero: ;
+            --tw-numeric-figure: ;
+            --tw-numeric-spacing: ;
+            --tw-numeric-fraction: ;
+            --tw-ring-inset: ;
+            --tw-ring-offset-width: 0px;
+            --tw-ring-offset-color: #fff;
+            --tw-ring-color: rgb(59 130 246 / 0.5);
+            --tw-ring-offset-shadow: 0 0 #0000;
+            --tw-ring-shadow: 0 0 #0000;
+            --tw-shadow: 0 0 #0000;
+            --tw-shadow-colored: 0 0 #0000;
+            --tw-blur: ;
+            --tw-brightness: ;
+            --tw-contrast: ;
+            --tw-grayscale: ;
+            --tw-hue-rotate: ;
+            --tw-invert: ;
+            --tw-saturate: ;
+            --tw-sepia: ;
+            --tw-drop-shadow: ;
+            --tw-backdrop-blur: ;
+            --tw-backdrop-brightness: ;
+            --tw-backdrop-contrast: ;
+            --tw-backdrop-grayscale: ;
+            --tw-backdrop-hue-rotate: ;
+            --tw-backdrop-invert: ;
+            --tw-backdrop-opacity: ;
+            --tw-backdrop-saturate: ;
+            --tw-backdrop-sepia: ;
+            --tw-contain-size: ;
+            --tw-contain-layout: ;
+            --tw-contain-paint: ;
+            --tw-contain-style:
+        }
+
+        ::backdrop {
+            --tw-border-spacing-x: 0;
+            --tw-border-spacing-y: 0;
+            --tw-translate-x: 0;
+            --tw-translate-y: 0;
+            --tw-rotate: 0;
+            --tw-skew-x: 0;
+            --tw-skew-y: 0;
+            --tw-scale-x: 1;
+            --tw-scale-y: 1;
+            --tw-pan-x: ;
+            --tw-pan-y: ;
+            --tw-pinch-zoom: ;
+            --tw-scroll-snap-strictness: proximity;
+            --tw-gradient-from-position: ;
+            --tw-gradient-via-position: ;
+            --tw-gradient-to-position: ;
+            --tw-ordinal: ;
+            --tw-slashed-zero: ;
+            --tw-numeric-figure: ;
+            --tw-numeric-spacing: ;
+            --tw-numeric-fraction: ;
+            --tw-ring-inset: ;
+            --tw-ring-offset-width: 0px;
+            --tw-ring-offset-color: #fff;
+            --tw-ring-color: rgb(59 130 246 / 0.5);
+            --tw-ring-offset-shadow: 0 0 #0000;
+            --tw-ring-shadow: 0 0 #0000;
+            --tw-shadow: 0 0 #0000;
+            --tw-shadow-colored: 0 0 #0000;
+            --tw-blur: ;
+            --tw-brightness: ;
+            --tw-contrast: ;
+            --tw-grayscale: ;
+            --tw-hue-rotate: ;
+            --tw-invert: ;
+            --tw-saturate: ;
+            --tw-sepia: ;
+            --tw-drop-shadow: ;
+            --tw-backdrop-blur: ;
+            --tw-backdrop-brightness: ;
+            --tw-backdrop-contrast: ;
+            --tw-backdrop-grayscale: ;
+            --tw-backdrop-hue-rotate: ;
+            --tw-backdrop-invert: ;
+            --tw-backdrop-opacity: ;
+            --tw-backdrop-saturate: ;
+            --tw-backdrop-sepia: ;
+            --tw-contain-size: ;
+            --tw-contain-layout: ;
+            --tw-contain-paint: ;
+            --tw-contain-style:
+        }
+
+        /* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */
+        *,
+        ::after,
+        ::before {
+            box-sizing: border-box;
+            border-width: 0;
+            border-style: solid;
+            border-color: #e5e7eb
+        }
+
+        ::after,
+        ::before {
+            --tw-content: ''
+        }
+
+        :host,
+        html {
+            line-height: 1.5;
+            -webkit-text-size-adjust: 100%;
+            -moz-tab-size: 4;
+            tab-size: 4;
+            font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        body {
+            margin: 0;
+            line-height: inherit
+        }
+
+        hr {
+            height: 0;
+            color: inherit;
+            border-top-width: 1px
+        }
+
+        abbr:where([title]) {
+            -webkit-text-decoration: underline dotted;
+            text-decoration: underline dotted
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-size: inherit;
+            font-weight: inherit
+        }
+
+        a {
+            color: inherit;
+            text-decoration: inherit
+        }
+
+        b,
+        strong {
+            font-weight: bolder
+        }
+
+        code,
+        kbd,
+        pre,
+        samp {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-feature-settings: normal;
+            font-variation-settings: normal;
+            font-size: 1em
+        }
+
+        small {
+            font-size: 80%
+        }
+
+        sub,
+        sup {
+            font-size: 75%;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline
+        }
+
+        sub {
+            bottom: -.25em
+        }
+
+        sup {
+            top: -.5em
+        }
+
+        table {
+            text-indent: 0;
+            border-color: inherit;
+            border-collapse: collapse
+        }
+
+        button,
+        input,
+        optgroup,
+        select,
+        textarea {
+            font-family: inherit;
+            font-feature-settings: inherit;
+            font-variation-settings: inherit;
+            font-size: 100%;
+            font-weight: inherit;
+            line-height: inherit;
+            letter-spacing: inherit;
+            color: inherit;
+            margin: 0;
+            padding: 0
+        }
+
+        button,
+        select {
+            text-transform: none
+        }
+
+        button,
+        input:where([type=button]),
+        input:where([type=reset]),
+        input:where([type=submit]) {
+            -webkit-appearance: button;
+            background-color: transparent;
+            background-image: none
+        }
+
+        :-moz-focusring {
+            outline: auto
+        }
+
+        :-moz-ui-invalid {
+            box-shadow: none
+        }
+
+        progress {
+            vertical-align: baseline
+        }
+
+        ::-webkit-inner-spin-button,
+        ::-webkit-outer-spin-button {
+            height: auto
+        }
+
+        [type=search] {
+            -webkit-appearance: textfield;
+            outline-offset: -2px
+        }
+
+        ::-webkit-search-decoration {
+            -webkit-appearance: none
+        }
+
+        ::-webkit-file-upload-button {
+            -webkit-appearance: button;
+            font: inherit
+        }
+
+        summary {
+            display: list-item
+        }
+
+        blockquote,
+        dd,
+        dl,
+        figure,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        hr,
+        p,
+        pre {
+            margin: 0
+        }
+
+        fieldset {
+            margin: 0;
+            padding: 0
+        }
+
+        legend {
+            padding: 0
+        }
+
+        menu,
+        ol,
+        ul {
+            list-style: none;
+            margin: 0;
+            padding: 0
+        }
+
+        dialog {
+            padding: 0
+        }
+
+        textarea {
+            resize: vertical
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            opacity: 1;
+            color: #9ca3af
+        }
+
+        [role=button],
+        button {
+            cursor: pointer
+        }
+
+        :disabled {
+            cursor: default
+        }
+
+        audio,
+        canvas,
+        embed,
+        iframe,
+        img,
+        object,
+        svg,
+        video {
+            display: block;
+            vertical-align: middle
+        }
+
+        img,
+        video {
+            max-width: 100%;
+            height: auto
+        }
+
+        [hidden]:where(:not([hidden=until-found])) {
+            display: none
+        }
+
+        .pointer-events-none {
+            pointer-events: none
+        }
+
+        .fixed {
+            position: fixed
+        }
+
+        .absolute {
+            position: absolute
+        }
+
+        .relative {
+            position: relative
+        }
+
+        .inset-0 {
+            inset: 0px
+        }
+
+        .bottom-3 {
+            bottom: 0.75rem
+        }
+
+        .bottom-5 {
+            bottom: 1.25rem
+        }
+
+        .left-1\/2 {
+            left: 50%
+        }
+
+        .left-4 {
+            left: 1rem
+        }
+
+        .right-4 {
+            right: 1rem
+        }
+
+        .top-4 {
+            top: 1rem
+        }
+
+        .z-0 {
+            z-index: 0
+        }
+
+        .z-10 {
+            z-index: 10
+        }
+
+        .z-20 {
+            z-index: 20
+        }
+
+        .z-50 {
+            z-index: 50
+        }
+
+        .my-2 {
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem
+        }
+
+        .mb-3 {
+            margin-bottom: 0.75rem
+        }
+
+        .mt-0\.5 {
+            margin-top: 0.125rem
+        }
+
+        .mt-4 {
+            margin-top: 1rem
+        }
+
+        .flex {
+            display: flex
+        }
+
+        .grid {
+            display: grid
+        }
+
+        .h-2 {
+            height: 0.5rem
+        }
+
+        .h-4 {
+            height: 1rem
+        }
+
+        .h-\[430px\] {
+            height: 430px
+        }
+
+        .h-full {
+            height: 100%
+        }
+
+        .w-2 {
+            width: 0.5rem
+        }
+
+        .w-4 {
+            width: 1rem
+        }
+
+        .w-full {
+            width: 100%
+        }
+
+        .max-w-lg {
+            max-width: 32rem
+        }
+
+        .-translate-x-1\/2 {
+            --tw-translate-x: -50%;
+            transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
+        }
+
+        .translate-y-4 {
+            --tw-translate-y: 1rem;
+            transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
+        }
+
+        .transform {
+            transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: .5
+            }
+        }
+
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite
+        }
+
+        .cursor-pointer {
+            cursor: pointer
+        }
+
+        .select-none {
+            -webkit-user-select: none;
+            user-select: none
+        }
+
+        .grid-cols-5 {
+            grid-template-columns: repeat(5, minmax(0, 1fr))
+        }
+
+        .flex-col {
+            flex-direction: column
+        }
+
+        .flex-wrap {
+            flex-wrap: wrap
+        }
+
+        .items-center {
+            align-items: center
+        }
+
+        .justify-center {
+            justify-content: center
+        }
+
+        .justify-between {
+            justify-content: space-between
+        }
+
+        .gap-1 {
+            gap: 0.25rem
+        }
+
+        .gap-1\.5 {
+            gap: 0.375rem
+        }
+
+        .gap-2 {
+            gap: 0.5rem
+        }
+
+        .overflow-hidden {
+            overflow: hidden
+        }
+
+        .overflow-visible {
+            overflow: visible
+        }
+
+        .rounded-2xl {
+            border-radius: 1rem
+        }
+
+        .rounded-\[2rem\] {
+            border-radius: 2rem
+        }
+
+        .rounded-full {
+            border-radius: 9999px
+        }
+
+        .rounded-xl {
+            border-radius: 0.75rem
+        }
+
+        .border {
+            border-width: 1px
+        }
+
+        .border-t {
+            border-top-width: 1px
+        }
+
+        .border-amber-200 {
+            --tw-border-opacity: 1;
+            border-color: rgb(253 230 138 / var(--tw-border-opacity, 1))
+        }
+
+        .border-emerald-200 {
+            --tw-border-opacity: 1;
+            border-color: rgb(167 243 208 / var(--tw-border-opacity, 1))
+        }
+
+        .border-emerald-300 {
+            --tw-border-opacity: 1;
+            border-color: rgb(110 231 183 / var(--tw-border-opacity, 1))
+        }
+
+        .border-lime-200 {
+            --tw-border-opacity: 1;
+            border-color: rgb(217 249 157 / var(--tw-border-opacity, 1))
+        }
+
+        .border-rose-200 {
+            --tw-border-opacity: 1;
+            border-color: rgb(254 205 211 / var(--tw-border-opacity, 1))
+        }
+
+        .border-sky-200 {
+            --tw-border-opacity: 1;
+            border-color: rgb(186 230 253 / var(--tw-border-opacity, 1))
+        }
+
+        .border-slate-100 {
+            --tw-border-opacity: 1;
+            border-color: rgb(241 245 249 / var(--tw-border-opacity, 1))
+        }
+
+        .border-slate-200\/80 {
+            border-color: rgb(226 232 240 / 0.8)
+        }
+
+        .border-slate-700 {
+            --tw-border-opacity: 1;
+            border-color: rgb(51 65 85 / var(--tw-border-opacity, 1))
+        }
+
+        .border-stone-300 {
+            --tw-border-opacity: 1;
+            border-color: rgb(214 211 209 / var(--tw-border-opacity, 1))
+        }
+
+        .border-white\/60 {
+            border-color: rgb(255 255 255 / 0.6)
+        }
+
+        .bg-amber-50 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(255 251 235 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-emerald-100 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(209 250 229 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-emerald-400 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(52 211 153 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-emerald-50 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(236 253 245 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-lime-50 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(247 254 231 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-rose-50 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(255 241 242 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-sky-50 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(240 249 255 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-slate-900 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-slate-900\/60 {
+            background-color: rgb(15 23 42 / 0.6)
+        }
+
+        .bg-slate-900\/85 {
+            background-color: rgb(15 23 42 / 0.85)
+        }
+
+        .bg-stone-100 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(245 245 244 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-white {
+            --tw-bg-opacity: 1;
+            background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1))
+        }
+
+        .bg-white\/80 {
+            background-color: rgb(255 255 255 / 0.8)
+        }
+
+        .bg-lime-400 {
+            --tw-bg-opacity: 1;
+            background-color: rgb(163 230 53 / var(--tw-bg-opacity, 1))
+        }
+
+        .p-3 {
+            padding: 0.75rem
+        }
+
+        .p-5 {
+            padding: 1.25rem
+        }
+
+        .px-1 {
+            padding-left: 0.25rem;
+            padding-right: 0.25rem
+        }
+
+        .px-2 {
+            padding-left: 0.5rem;
+            padding-right: 0.5rem
+        }
+
+        .px-3 {
+            padding-left: 0.75rem;
+            padding-right: 0.75rem
+        }
+
+        .px-3\.5 {
+            padding-left: 0.875rem;
+            padding-right: 0.875rem
+        }
+
+        .px-5 {
+            padding-left: 1.25rem;
+            padding-right: 1.25rem
+        }
+
+        .py-0\.5 {
+            padding-top: 0.125rem;
+            padding-bottom: 0.125rem
+        }
+
+        .py-1 {
+            padding-top: 0.25rem;
+            padding-bottom: 0.25rem
+        }
+
+        .py-1\.5 {
+            padding-top: 0.375rem;
+            padding-bottom: 0.375rem
+        }
+
+        .py-2 {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem
+        }
+
+        .py-2\.5 {
+            padding-top: 0.625rem;
+            padding-bottom: 0.625rem
+        }
+
+        .py-3 {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem
+        }
+
+        .text-2xl {
+            font-size: 1.5rem;
+            line-height: 2rem
+        }
+
+        .text-\[10px\] {
+            font-size: 10px
+        }
+
+        .text-\[11px\] {
+            font-size: 11px
+        }
+
+        .text-base {
+            font-size: 1rem;
+            line-height: 1.5rem
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+            line-height: 1.25rem
+        }
+
+        .text-xl {
+            font-size: 1.25rem;
+            line-height: 1.75rem
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+            line-height: 1rem
+        }
+
+        .font-bold {
+            font-weight: 700
+        }
+
+        .font-extrabold {
+            font-weight: 800
+        }
+
+        .font-medium {
+            font-weight: 500
+        }
+
+        .font-semibold {
+            font-weight: 600
+        }
+
+        .uppercase {
+            text-transform: uppercase
+        }
+
+        .leading-tight {
+            line-height: 1.25
+        }
+
+        .tracking-tight {
+            letter-spacing: -0.025em
+        }
+
+        .tracking-wider {
+            letter-spacing: 0.05em
+        }
+
+        .text-amber-600 {
+            --tw-text-opacity: 1;
+            color: rgb(217 119 6 / var(--tw-text-opacity, 1))
+        }
+
+        .text-amber-800 {
+            --tw-text-opacity: 1;
+            color: rgb(146 64 14 / var(--tw-text-opacity, 1))
+        }
+
+        .text-emerald-400 {
+            --tw-text-opacity: 1;
+            color: rgb(52 211 153 / var(--tw-text-opacity, 1))
+        }
+
+        .text-emerald-800 {
+            --tw-text-opacity: 1;
+            color: rgb(6 95 70 / var(--tw-text-opacity, 1))
+        }
+
+        .text-sky-600 {
+            --tw-text-opacity: 1;
+            color: rgb(2 132 199 / var(--tw-text-opacity, 1))
+        }
+
+        .text-sky-800 {
+            --tw-text-opacity: 1;
+            color: rgb(7 89 133 / var(--tw-text-opacity, 1))
+        }
+
+        .text-slate-300 {
+            --tw-text-opacity: 1;
+            color: rgb(203 213 225 / var(--tw-text-opacity, 1))
+        }
+
+        .text-slate-500 {
+            --tw-text-opacity: 1;
+            color: rgb(100 116 139 / var(--tw-text-opacity, 1))
+        }
+
+        .text-slate-600 {
+            --tw-text-opacity: 1;
+            color: rgb(71 85 105 / var(--tw-text-opacity, 1))
+        }
+
+        .text-slate-700 {
+            --tw-text-opacity: 1;
+            color: rgb(51 65 85 / var(--tw-text-opacity, 1))
+        }
+
+        .text-slate-800 {
+            --tw-text-opacity: 1;
+            color: rgb(30 41 59 / var(--tw-text-opacity, 1))
+        }
+
+        .text-white {
+            --tw-text-opacity: 1;
+            color: rgb(255 255 255 / var(--tw-text-opacity, 1))
+        }
+
+        .opacity-0 {
+            opacity: 0
+        }
+
+        .shadow-2xl {
+            --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
+            box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+        }
+
+        .shadow-md {
+            --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
+            box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+        }
+
+        .shadow-sm {
+            --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+            box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
+        }
+
+        .backdrop-blur-md {
+            --tw-backdrop-blur: blur(12px);
+            -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+            backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)
+        }
+
+        .backdrop-blur-sm {
+            --tw-backdrop-blur: blur(4px);
+            -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+            backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)
+        }
+
+        .transition-all {
+            transition-property: all;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms
+        }
+
+        .transition-colors {
+            transition-property: color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms
+        }
+
+        .duration-300 {
+            transition-duration: 300ms
+        }
+
+        .duration-700 {
+            transition-duration: 700ms
+        }
+
+        .hover\:bg-amber-100:hover {
+            --tw-bg-opacity: 1;
+            background-color: rgb(254 243 199 / var(--tw-bg-opacity, 1))
+        }
+
+        .hover\:bg-emerald-100:hover {
+            --tw-bg-opacity: 1;
+            background-color: rgb(209 250 229 / var(--tw-bg-opacity, 1))
+        }
+
+        .hover\:bg-lime-100:hover {
+            --tw-bg-opacity: 1;
+            background-color: rgb(236 252 203 / var(--tw-bg-opacity, 1))
+        }
+
+        .hover\:bg-rose-100:hover {
+            --tw-bg-opacity: 1;
+            background-color: rgb(255 228 230 / var(--tw-bg-opacity, 1))
+        }
+
+        .hover\:bg-sky-100:hover {
+            --tw-bg-opacity: 1;
+            background-color: rgb(224 242 254 / var(--tw-bg-opacity, 1))
+        }
+
+        .hover\:bg-slate-800:hover {
+            --tw-bg-opacity: 1;
+            background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1))
+        }
+
+        .hover\:bg-stone-200:hover {
+            --tw-bg-opacity: 1;
+            background-color: rgb(231 229 228 / var(--tw-bg-opacity, 1))
+        }
+
+        @media (min-width: 640px) {
+            .sm\:h-\[460px\] {
+                height: 460px
+            }
+
+            .sm\:p-6 {
+                padding: 1.5rem
+            }
+
+            .sm\:text-2xl {
+                font-size: 1.5rem;
+                line-height: 2rem
+            }
+
+            .sm\:text-sm {
+                font-size: 0.875rem;
+                line-height: 1.25rem
+            }
+        }
+    </style>
+</head>
+
+<body class="select-none">
+
+    <!-- MAIN EMBEDDABLE WIDGET CARD -->
+    <div id="flora-widget-card" class="w-full h-full relative overflow-hidden" style="border-radius: 24px;">
+        <!-- Interactive Stage Viewport -->
+        <div id="stageContainer" class="relative w-full h-full overflow-hidden cursor-pointer transition-colors duration-700" style="background: linear-gradient(rgb(219, 234, 254) 0%, rgb(236, 252, 203) 65%, rgb(254, 249, 195) 100%); border-radius: 24px;">
+            <!-- Interactive HTML5 Particle Overlay Canvas (Rain, Dew, Pollen, Water Splash) -->
+            <canvas id="fxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10" width="510"
+                height="460"></canvas>
+
+            <!-- MAIN 3D-ILLUSTRATED BOTANICAL SVG -->
+            <svg id="botanicalSvg" viewBox="0 0 460 450" class="w-full h-full relative z-0 overflow-visible">
+                <defs>
+                    <!-- Soft Drop Shadow for 3D Depth -->
+                    <filter id="dropShadow3D" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.22">
+                        </feDropShadow>
+                    </filter>
+
+                    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="6" result="blur"></feGaussianBlur>
+                        <feComposite in="SourceGraphic" in2="blur" operator="over"></feComposite>
+                    </filter>
+
+                    <!-- Terracotta 3D Pot Body Gradient -->
+                    <linearGradient id="terracottaBody" x1="0%" y1="15%" x2="100%" y2="25%">
+                        <stop offset="0%" stop-color="#f97316"></stop>
+                        <stop offset="18%" stop-color="#ea580c"></stop>
+                        <stop offset="58%" stop-color="#c2410c"></stop>
+                        <stop offset="88%" stop-color="#9a3412"></stop>
+                        <stop offset="100%" stop-color="#7c2d12"></stop>
+                    </linearGradient>
+
+                    <!-- Terracotta 3D Rim Gradient -->
+                    <linearGradient id="terracottaRim" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#fdba74"></stop>
+                        <stop offset="14%" stop-color="#fb923c"></stop>
+                        <stop offset="52%" stop-color="#ea580c"></stop>
+                        <stop offset="85%" stop-color="#9a3412"></stop>
+                        <stop offset="100%" stop-color="#6c200b"></stop>
+                    </linearGradient>
+
+                    <!-- Pot Inner Shadow Gradient -->
+                    <linearGradient id="potInnerDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#271206"></stop>
+                        <stop offset="100%" stop-color="#5c2d16"></stop>
+                    </linearGradient>
+
+                    <!-- Dynamic Stem 3D Cylindrical Gradient (Explicit userSpaceOnUse prevents 0-width bounding box vertical line glitch) -->
+                    <linearGradient id="stem3DGrad" gradientUnits="userSpaceOnUse" x1="210" y1="312" x2="255" y2="120">
+                        <stop id="stemStop1" offset="0%" stop-color="rgb(170,241,126)"></stop>
+                        <stop id="stemStop2" offset="45%" stop-color="rgb(72,163,35)"></stop>
+                        <stop id="stemStop3" offset="100%" stop-color="rgb(37,81,34)"></stop>
+                    </linearGradient>
+
+                    <!-- Dynamic Front Leaf 3D Gradient -->
+                    <linearGradient id="leafFrontGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop id="leafFStop1" offset="0%" stop-color="rgb(180,238,83)"></stop>
+                        <stop id="leafFStop2" offset="50%" stop-color="rgb(72,163,35)"></stop>
+                        <stop id="leafFStop3" offset="100%" stop-color="rgb(42,83,29)"></stop>
+                    </linearGradient>
+
+                    <!-- Dynamic Back Leaf 3D Darker Gradient (for Parallax Depth) -->
+                    <linearGradient id="leafBackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop id="leafBStop1" offset="0%" stop-color="rgb(59,213,116)"></stop>
+                        <stop id="leafBStop2" offset="60%" stop-color="rgb(16,110,60)"></stop>
+                        <stop id="leafBStop3" offset="100%" stop-color="#064e3b"></stop>
+                    </linearGradient>
+
+                    <!-- Crispy Dry Leaf Tip Gradient (Visible when wilted) -->
+                    <linearGradient id="dryLeafTipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#a16207"></stop>
+                        <stop offset="60%" stop-color="#78350f"></stop>
+                        <stop offset="100%" stop-color="#451a03"></stop>
+                    </linearGradient>
+
+                    <!-- Realistic Petal 3D Gradient (Outer Ring) -->
+                    <linearGradient id="petalOuterGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                        <stop offset="0%" stop-color="#fff1f2"></stop>
+                        <stop offset="28%" stop-color="#fda4af"></stop>
+                        <stop offset="70%" stop-color="#f43f5e"></stop>
+                        <stop offset="100%" stop-color="#9f1239"></stop>
+                    </linearGradient>
+
+                    <!-- Realistic Petal 3D Gradient (Inner Ring) -->
+                    <linearGradient id="petalInnerGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                        <stop offset="0%" stop-color="#fef08a"></stop>
+                        <stop offset="22%" stop-color="#fda4af"></stop>
+                        <stop offset="65%" stop-color="#e11d48"></stop>
+                        <stop offset="100%" stop-color="#881337"></stop>
+                    </linearGradient>
+
+                    <!-- Lush Golden-Amber Flower Center Disc (3D Spherical) -->
+                    <radialGradient id="flowerDiscGrad" cx="35%" cy="32%" r="68%">
+                        <stop offset="0%" stop-color="#fef9c3"></stop>
+                        <stop offset="30%" stop-color="#facc15"></stop>
+                        <stop offset="72%" stop-color="#d97706"></stop>
+                        <stop offset="92%" stop-color="#92400e"></stop>
+                        <stop offset="100%" stop-color="#451a03"></stop>
+                    </radialGradient>
+
+                    <!-- Glossy 3D Eye Iris Gradient -->
+                    <linearGradient id="eyeIrisGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#0f172a"></stop>
+                        <stop offset="55%" stop-color="#1e293b"></stop>
+                        <stop offset="100%" stop-color="#475569"></stop>
+                    </linearGradient>
+
+                    <!-- 3D Dewdrop Gradient -->
+                    <radialGradient id="dewdropGrad" cx="30%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"></stop>
+                        <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.75"></stop>
+                        <stop offset="85%" stop-color="#0284c7" stop-opacity="0.55"></stop>
+                        <stop offset="100%" stop-color="#0369a1" stop-opacity="0.8"></stop>
+                    </radialGradient>
+
+                    <!-- Sunbeam Gradient -->
+                    <linearGradient id="sunRayGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.45"></stop>
+                        <stop offset="100%" stop-color="#fef08a" stop-opacity="0"></stop>
+                    </linearGradient>
+                </defs>
+
+                <!-- 1. ATMOSPHERIC SUN GOD-RAYS (Visible at High Vitality) -->
+                <g id="sunGodRays" opacity="0.22222222222222215">
+                    <g class="god-rays">
+                        <polygon points="360,40 280,450 330,450" fill="url(#sunRayGrad)"></polygon>
+                        <polygon points="360,40 170,450 230,450" fill="url(#sunRayGrad)"></polygon>
+                        <polygon points="360,40 60,450 120,450" fill="url(#sunRayGrad)"></polygon>
+                        <polygon points="360,40 370,450 430,450" fill="url(#sunRayGrad)"></polygon>
+                    </g>
+                    <circle cx="360" cy="45" r="38" fill="#fef08a" opacity="0.55" filter="url(#softGlow)"></circle>
+                </g>
+
+                <!-- 2. GROUND WOODEN TABLE / SURFACE & AMBIENT OCCLUSION SHADOW -->
+                <ellipse cx="230" cy="422" rx="125" ry="18" fill="rgba(15, 23, 42, 0.22)"></ellipse>
+                <ellipse cx="230" cy="420" rx="88" ry="11" fill="rgba(15, 23, 42, 0.38)"></ellipse>
+
+                <!-- 3. POT BACK RIM & SOIL BED -->
+                <g id="soilAndBackRim">
+                    <!-- Inner Dark Pot Cavity -->
+                    <ellipse cx="230" cy="306" rx="78" ry="19" fill="url(#potInnerDark)"></ellipse>
+
+                    <!-- Dynamic Soil Mound -->
+                    <path id="soilMound" d="M 155,308 Q 230,292 305,308 Q 230,324 155,308 Z" fill="rgb(93,65,42)">
+                    </path>
+
+                    <!-- Dry Soil Cracks (Visible when 0% - 35% Thirsty) -->
+                    <g id="soilCracksGroup" opacity="0" stroke="#271206" stroke-width="1.8" fill="none"
+                        stroke-linecap="round">
+                        <path d="M 185,306 L 198,303 L 206,309 L 195,313"></path>
+                        <path d="M 252,304 L 265,308 L 276,303"></path>
+                        <path d="M 265,308 L 269,314"></path>
+                        <path d="M 218,312 L 232,315 L 240,310"></path>
+                    </g>
+
+                    <!-- Fallen Curled Dry Leaves on Soil & Rim (Visible when 0% - 38% Wilted) -->
+                    <g id="fallenDryLeavesGroup" opacity="0">
+                        <!-- Left Fallen Curled Leaf on Soil -->
+                        <g id="fallenLeaf1" transform="translate(182, 311) rotate(-14)">
+                            <path d="M -18,0 C -10,-9 8,-8 18,2 C 8,7 -8,6 -18,0 Z" fill="url(#dryLeafTipGrad)"
+                                stroke="#451a03" stroke-width="0.8"></path>
+                            <path d="M -15,0 Q 0,-2 15,2" fill="none" stroke="#ca8a04" stroke-width="1" opacity="0.7">
+                            </path>
+                        </g>
+                        <!-- Right Fallen Curled Leaf near Pot Rim -->
+                        <g id="fallenLeaf2" transform="translate(274, 313) rotate(18)">
+                            <path d="M -16,2 C -6,-8 10,-7 17,0 C 9,6 -6,7 -16,2 Z" fill="#9a3412" stroke="#451a03"
+                                stroke-width="0.8"></path>
+                            <path d="M -13,1 Q 2,-2 14,0" fill="none" stroke="#d97706" stroke-width="1" opacity="0.7">
+                            </path>
+                        </g>
+                        <!-- Small Crispy Leaf Resting near Stem Base -->
+                        <g id="fallenLeaf3" transform="translate(212, 315) rotate(8)">
+                            <path d="M -12,0 C -4,-6 6,-5 12,1 C 5,5 -5,4 -12,0 Z" fill="#854d0e"></path>
+                        </g>
+                    </g>
+
+                    <!-- Lush Green Moss Patches & Pebbles (Visible when 65% - 100% Healthy) -->
+                    <g id="soilMossGroup" opacity="0.33333333333333337">
+                        <!-- Pebbles -->
+                        <ellipse cx="182" cy="310" rx="6" ry="3.5" fill="#94a3b8"></ellipse>
+                        <ellipse cx="191" cy="312" rx="4" ry="2.5" fill="#cbd5e1"></ellipse>
+                        <!-- Lush Moss Cushions -->
+                        <path d="M 248,309 Q 260,299 275,307 Q 285,302 294,309 Q 270,316 248,309 Z" fill="#4ade80"
+                            opacity="0.85"></path>
+                        <path d="M 162,308 Q 174,300 188,307 Q 175,314 162,308 Z" fill="#22c55e" opacity="0.85"></path>
+                    </g>
+                </g>
+
+                <!-- 4. BACK LAYER LEAVES (3D Parallax Depth behind the stem, dynamically morphed in JS) -->
+                <g id="backLeavesLayer" filter="url(#dropShadow3D)">
+                    <g id="leafBackL1"
+                        transform="translate(227.60889950817145, 255.60634506599834) rotate(5.512371604719224) scale(0.711)">
+                        <path class="leaf-blade" fill="url(#leafBackGrad)"
+                            d="M 0,0 C -19.852941176470587,-25.308823529411764 -59.11764705882353,-26.61764705882353 -84.38235294117646,-1.588235294117645 C -66.08823529411765,23.764705882352942 -29.264705882352942,23.558823529411764 0,0 Z">
+                        </path>
+                        <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0"></path>
+                        <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2"
+                            stroke-linecap="round"
+                            d="M -3,-1 C -19.852941176470587,-23.308823529411764 -59.11764705882353,-24.61764705882353 -78.47558823529411,-1.47705882352941">
+                        </path>
+                        <path class="leaf-midrib" fill="none" stroke="rgb(190,242,100)" stroke-width="2.5"
+                            stroke-linecap="round" opacity="0.78"
+                            d="M 0,0 Q -41.55882352941177,-6.3823529411764675 -77.63176470588235,-1.4611764705882335">
+                        </path>
+                        <path class="leaf-vein1" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -21.705882352941178,-3.2647058823529402 Q -31.948529411764703,-8.26470588235294 -42.19117647058823,-14.235294117647058">
+                        </path>
+                        <path class="leaf-vein2" fill="none" stroke="rgb(190,242,100)" stroke-width="1.3"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -41.411764705882355,-4.3823529411764675 Q -51.19117647058823,-8.382352941176467 -60.970588235294116,-11.352941176470587">
+                        </path>
+                        <path class="leaf-vein3" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -27.705882352941178,-2.970588235294116 Q -38.26470588235294,9.323529411764707 -48.8235294117647,9.323529411764707">
+                        </path>
+
+                    </g>
+                    <g id="leafBackR1"
+                        transform="translate(226.7408289766341, 243.2236530315563) rotate(-10.886731155731356) scale(0.711)">
+                        <path class="leaf-blade" fill="url(#leafBackGrad)"
+                            d="M 0,0 C 19.852941176470587,-25.308823529411764 59.11764705882353,-26.61764705882353 84.38235294117646,-1.588235294117645 C 66.08823529411765,23.764705882352942 29.264705882352942,23.558823529411764 0,0 Z">
+                        </path>
+                        <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0"></path>
+                        <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2"
+                            stroke-linecap="round"
+                            d="M 3,-1 C 19.852941176470587,-23.308823529411764 59.11764705882353,-24.61764705882353 78.47558823529411,-1.47705882352941">
+                        </path>
+                        <path class="leaf-midrib" fill="none" stroke="rgb(190,242,100)" stroke-width="2.5"
+                            stroke-linecap="round" opacity="0.78"
+                            d="M 0,0 Q 41.55882352941177,-6.3823529411764675 77.63176470588235,-1.4611764705882335">
+                        </path>
+                        <path class="leaf-vein1" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 21.705882352941178,-3.2647058823529402 Q 31.948529411764703,-8.26470588235294 42.19117647058823,-14.235294117647058">
+                        </path>
+                        <path class="leaf-vein2" fill="none" stroke="rgb(190,242,100)" stroke-width="1.3"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 41.411764705882355,-4.3823529411764675 Q 51.19117647058823,-8.382352941176467 60.970588235294116,-11.352941176470587">
+                        </path>
+                        <path class="leaf-vein3" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 27.705882352941178,-2.970588235294116 Q 38.26470588235294,9.323529411764707 48.8235294117647,9.323529411764707">
+                        </path>
+
+                    </g>
+                    <g id="leafBackL2"
+                        transform="translate(223.61214587831347, 197.7302454659973) rotate(3.66464329306274) scale(0.631)">
+                        <path class="leaf-blade" fill="url(#leafBackGrad)"
+                            d="M 0,0 C -19.852941176470587,-25.308823529411764 -59.11764705882353,-26.61764705882353 -84.38235294117646,-1.588235294117645 C -66.08823529411765,23.764705882352942 -29.264705882352942,23.558823529411764 0,0 Z">
+                        </path>
+                        <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0"></path>
+                        <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2"
+                            stroke-linecap="round"
+                            d="M -3,-1 C -19.852941176470587,-23.308823529411764 -59.11764705882353,-24.61764705882353 -78.47558823529411,-1.47705882352941">
+                        </path>
+                        <path class="leaf-midrib" fill="none" stroke="rgb(190,242,100)" stroke-width="2.5"
+                            stroke-linecap="round" opacity="0.78"
+                            d="M 0,0 Q -41.55882352941177,-6.3823529411764675 -77.63176470588235,-1.4611764705882335">
+                        </path>
+                        <path class="leaf-vein1" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -21.705882352941178,-3.2647058823529402 Q -31.948529411764703,-8.26470588235294 -42.19117647058823,-14.235294117647058">
+                        </path>
+                        <path class="leaf-vein2" fill="none" stroke="rgb(190,242,100)" stroke-width="1.3"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -41.411764705882355,-4.3823529411764675 Q -51.19117647058823,-8.382352941176467 -60.970588235294116,-11.352941176470587">
+                        </path>
+                        <path class="leaf-vein3" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -27.705882352941178,-2.970588235294116 Q -38.26470588235294,9.323529411764707 -48.8235294117647,9.323529411764707">
+                        </path>
+
+                    </g>
+                    <g id="leafBackR2"
+                        transform="translate(223.16171017273768, 187.63466744704476) rotate(-7.1058227451592035) scale(0.631)">
+                        <path class="leaf-blade" fill="url(#leafBackGrad)"
+                            d="M 0,0 C 19.852941176470587,-25.308823529411764 59.11764705882353,-26.61764705882353 84.38235294117646,-1.588235294117645 C 66.08823529411765,23.764705882352942 29.264705882352942,23.558823529411764 0,0 Z">
+                        </path>
+                        <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0"></path>
+                        <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2"
+                            stroke-linecap="round"
+                            d="M 3,-1 C 19.852941176470587,-23.308823529411764 59.11764705882353,-24.61764705882353 78.47558823529411,-1.47705882352941">
+                        </path>
+                        <path class="leaf-midrib" fill="none" stroke="rgb(190,242,100)" stroke-width="2.5"
+                            stroke-linecap="round" opacity="0.78"
+                            d="M 0,0 Q 41.55882352941177,-6.3823529411764675 77.63176470588235,-1.4611764705882335">
+                        </path>
+                        <path class="leaf-vein1" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 21.705882352941178,-3.2647058823529402 Q 31.948529411764703,-8.26470588235294 42.19117647058823,-14.235294117647058">
+                        </path>
+                        <path class="leaf-vein2" fill="none" stroke="rgb(190,242,100)" stroke-width="1.3"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 41.411764705882355,-4.3823529411764675 Q 51.19117647058823,-8.382352941176467 60.970588235294116,-11.352941176470587">
+                        </path>
+                        <path class="leaf-vein3" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 27.705882352941178,-2.970588235294116 Q 38.26470588235294,9.323529411764707 48.8235294117647,9.323529411764707">
+                        </path>
+
+                    </g>
+                </g>
+
+                <!-- 5. PROCEDURAL 3D STEM (Cubic Bezier with Specular Highlight - Single clean layer) -->
+                <g id="stemLayer" filter="url(#dropShadow3D)">
+                    <!-- Main 3D Shaded Stem -->
+                    <path id="mainStemPath"
+                        d="M 230,312 C 229.4142654658718,238 216.00299887262955,166.95 227.70374837569966,140.27495823841403"
+                        fill="none" stroke="url(#stem3DGrad)" stroke-width="15" stroke-linecap="round"></path>
+                    <!-- Stem Specular Gloss Line (Starts empty & transparent so no static vertical white line ever appears) -->
+                    <path id="stemHighlightPath"
+                        d="M 228.5,312 C 227.9142654658718,238 214.50299887262955,166.95 226.20374837569966,140.27495823841403"
+                        fill="none" stroke="rgba(220, 255, 190, 0.25)" stroke-opacity="0.74" stroke-width="3"
+                        stroke-linecap="round"></path>
+                </g>
+
+                <!-- 6. FRONT LAYER LEAVES (Morphing from Limp/Curled/Hanging to Wide/Perky) -->
+                <g id="frontLeavesLayer" filter="url(#dropShadow3D)">
+                    <g id="leafFrontL1"
+                        transform="translate(228.155106965251, 264.02943295532265) rotate(5.540159046914816) scale(0.877)">
+                        <path class="leaf-blade" fill="url(#leafFrontGrad)"
+                            d="M 0,0 C -19.852941176470587,-25.308823529411764 -59.11764705882353,-26.61764705882353 -84.38235294117646,-1.588235294117645 C -66.08823529411765,23.764705882352942 -29.264705882352942,23.558823529411764 0,0 Z">
+                        </path>
+                        <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0"></path>
+                        <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2"
+                            stroke-linecap="round"
+                            d="M -3,-1 C -19.852941176470587,-23.308823529411764 -59.11764705882353,-24.61764705882353 -78.47558823529411,-1.47705882352941">
+                        </path>
+                        <path class="leaf-midrib" fill="none" stroke="rgb(190,242,100)" stroke-width="2.5"
+                            stroke-linecap="round" opacity="0.78"
+                            d="M 0,0 Q -41.55882352941177,-6.3823529411764675 -77.63176470588235,-1.4611764705882335">
+                        </path>
+                        <path class="leaf-vein1" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -21.705882352941178,-3.2647058823529402 Q -31.948529411764703,-8.26470588235294 -42.19117647058823,-14.235294117647058">
+                        </path>
+                        <path class="leaf-vein2" fill="none" stroke="rgb(190,242,100)" stroke-width="1.3"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -41.411764705882355,-4.3823529411764675 Q -51.19117647058823,-8.382352941176467 -60.970588235294116,-11.352941176470587">
+                        </path>
+                        <path class="leaf-vein3" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -27.705882352941178,-2.970588235294116 Q -38.26470588235294,9.323529411764707 -48.8235294117647,9.323529411764707">
+                        </path>
+                        <circle class="leaf-dew" cx="-48" cy="-1.3088235294117645" r="4" fill="url(#dewdropGrad)"
+                            opacity="1"></circle>
+                    </g>
+                    <g id="leafFrontR1"
+                        transform="translate(227.46733592637113, 253.52053245300667) rotate(-10.850463679523582) scale(0.877)">
+                        <path class="leaf-blade" fill="url(#leafFrontGrad)"
+                            d="M 0,0 C 19.852941176470587,-25.308823529411764 59.11764705882353,-26.61764705882353 84.38235294117646,-1.588235294117645 C 66.08823529411765,23.764705882352942 29.264705882352942,23.558823529411764 0,0 Z">
+                        </path>
+                        <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0"></path>
+                        <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2"
+                            stroke-linecap="round"
+                            d="M 3,-1 C 19.852941176470587,-23.308823529411764 59.11764705882353,-24.61764705882353 78.47558823529411,-1.47705882352941">
+                        </path>
+                        <path class="leaf-midrib" fill="none" stroke="rgb(190,242,100)" stroke-width="2.5"
+                            stroke-linecap="round" opacity="0.78"
+                            d="M 0,0 Q 41.55882352941177,-6.3823529411764675 77.63176470588235,-1.4611764705882335">
+                        </path>
+                        <path class="leaf-vein1" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 21.705882352941178,-3.2647058823529402 Q 31.948529411764703,-8.26470588235294 42.19117647058823,-14.235294117647058">
+                        </path>
+                        <path class="leaf-vein2" fill="none" stroke="rgb(190,242,100)" stroke-width="1.3"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 41.411764705882355,-4.3823529411764675 Q 51.19117647058823,-8.382352941176467 60.970588235294116,-11.352941176470587">
+                        </path>
+                        <path class="leaf-vein3" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 27.705882352941178,-2.970588235294116 Q 38.26470588235294,9.323529411764707 48.8235294117647,9.323529411764707">
+                        </path>
+                        <circle class="leaf-dew" cx="48" cy="-1.3088235294117645" r="4" fill="url(#dewdropGrad)"
+                            opacity="1"></circle>
+                    </g>
+                    <g id="leafFrontL2"
+                        transform="translate(224.48712383720067, 212.0603089815027) rotate(4.227276610381176) scale(0.817)">
+                        <path class="leaf-blade" fill="url(#leafFrontGrad)"
+                            d="M 0,0 C -19.852941176470587,-25.308823529411764 -59.11764705882353,-26.61764705882353 -84.38235294117646,-1.588235294117645 C -66.08823529411765,23.764705882352942 -29.264705882352942,23.558823529411764 0,0 Z">
+                        </path>
+                        <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0"></path>
+                        <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2"
+                            stroke-linecap="round"
+                            d="M -3,-1 C -19.852941176470587,-23.308823529411764 -59.11764705882353,-24.61764705882353 -78.47558823529411,-1.47705882352941">
+                        </path>
+                        <path class="leaf-midrib" fill="none" stroke="rgb(190,242,100)" stroke-width="2.5"
+                            stroke-linecap="round" opacity="0.78"
+                            d="M 0,0 Q -41.55882352941177,-6.3823529411764675 -77.63176470588235,-1.4611764705882335">
+                        </path>
+                        <path class="leaf-vein1" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -21.705882352941178,-3.2647058823529402 Q -31.948529411764703,-8.26470588235294 -42.19117647058823,-14.235294117647058">
+                        </path>
+                        <path class="leaf-vein2" fill="none" stroke="rgb(190,242,100)" stroke-width="1.3"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -41.411764705882355,-4.3823529411764675 Q -51.19117647058823,-8.382352941176467 -60.970588235294116,-11.352941176470587">
+                        </path>
+                        <path class="leaf-vein3" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -27.705882352941178,-2.970588235294116 Q -38.26470588235294,9.323529411764707 -48.8235294117647,9.323529411764707">
+                        </path>
+                        <circle class="leaf-dew" cx="-48" cy="-1.3088235294117645" r="4" fill="url(#dewdropGrad)"
+                            opacity="1"></circle>
+                    </g>
+                    <g id="leafFrontR2"
+                        transform="translate(223.9086345812562, 202.99318850766036) rotate(-8.756374496454994) scale(0.817)">
+                        <path class="leaf-blade" fill="url(#leafFrontGrad)"
+                            d="M 0,0 C 19.852941176470587,-25.308823529411764 59.11764705882353,-26.61764705882353 84.38235294117646,-1.588235294117645 C 66.08823529411765,23.764705882352942 29.264705882352942,23.558823529411764 0,0 Z">
+                        </path>
+                        <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0"></path>
+                        <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2"
+                            stroke-linecap="round"
+                            d="M 3,-1 C 19.852941176470587,-23.308823529411764 59.11764705882353,-24.61764705882353 78.47558823529411,-1.47705882352941">
+                        </path>
+                        <path class="leaf-midrib" fill="none" stroke="rgb(190,242,100)" stroke-width="2.5"
+                            stroke-linecap="round" opacity="0.78"
+                            d="M 0,0 Q 41.55882352941177,-6.3823529411764675 77.63176470588235,-1.4611764705882335">
+                        </path>
+                        <path class="leaf-vein1" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 21.705882352941178,-3.2647058823529402 Q 31.948529411764703,-8.26470588235294 42.19117647058823,-14.235294117647058">
+                        </path>
+                        <path class="leaf-vein2" fill="none" stroke="rgb(190,242,100)" stroke-width="1.3"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 41.411764705882355,-4.3823529411764675 Q 51.19117647058823,-8.382352941176467 60.970588235294116,-11.352941176470587">
+                        </path>
+                        <path class="leaf-vein3" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 27.705882352941178,-2.970588235294116 Q 38.26470588235294,9.323529411764707 48.8235294117647,9.323529411764707">
+                        </path>
+
+                    </g>
+                    <g id="leafFrontL3"
+                        transform="translate(223.00309028125736, 169.3526472772031) rotate(4.073381354292871) scale(0.6839999999999999)">
+                        <path class="leaf-blade" fill="url(#leafFrontGrad)"
+                            d="M 0,0 C -19.852941176470587,-25.308823529411764 -59.11764705882353,-26.61764705882353 -84.38235294117646,-1.588235294117645 C -66.08823529411765,23.764705882352942 -29.264705882352942,23.558823529411764 0,0 Z">
+                        </path>
+                        <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0"></path>
+                        <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2"
+                            stroke-linecap="round"
+                            d="M -3,-1 C -19.852941176470587,-23.308823529411764 -59.11764705882353,-24.61764705882353 -78.47558823529411,-1.47705882352941">
+                        </path>
+                        <path class="leaf-midrib" fill="none" stroke="rgb(190,242,100)" stroke-width="2.5"
+                            stroke-linecap="round" opacity="0.78"
+                            d="M 0,0 Q -41.55882352941177,-6.3823529411764675 -77.63176470588235,-1.4611764705882335">
+                        </path>
+                        <path class="leaf-vein1" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -21.705882352941178,-3.2647058823529402 Q -31.948529411764703,-8.26470588235294 -42.19117647058823,-14.235294117647058">
+                        </path>
+                        <path class="leaf-vein2" fill="none" stroke="rgb(190,242,100)" stroke-width="1.3"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -41.411764705882355,-4.3823529411764675 Q -51.19117647058823,-8.382352941176467 -60.970588235294116,-11.352941176470587">
+                        </path>
+                        <path class="leaf-vein3" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M -27.705882352941178,-2.970588235294116 Q -38.26470588235294,9.323529411764707 -48.8235294117647,9.323529411764707">
+                        </path>
+
+                    </g>
+                    <g id="leafFrontR3"
+                        transform="translate(223.30325628484024, 162.56740498490944) rotate(-3.512260244176671) scale(0.6839999999999999)">
+                        <path class="leaf-blade" fill="url(#leafFrontGrad)"
+                            d="M 0,0 C 19.852941176470587,-25.308823529411764 59.11764705882353,-26.61764705882353 84.38235294117646,-1.588235294117645 C 66.08823529411765,23.764705882352942 29.264705882352942,23.558823529411764 0,0 Z">
+                        </path>
+                        <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0"></path>
+                        <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2"
+                            stroke-linecap="round"
+                            d="M 3,-1 C 19.852941176470587,-23.308823529411764 59.11764705882353,-24.61764705882353 78.47558823529411,-1.47705882352941">
+                        </path>
+                        <path class="leaf-midrib" fill="none" stroke="rgb(190,242,100)" stroke-width="2.5"
+                            stroke-linecap="round" opacity="0.78"
+                            d="M 0,0 Q 41.55882352941177,-6.3823529411764675 77.63176470588235,-1.4611764705882335">
+                        </path>
+                        <path class="leaf-vein1" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 21.705882352941178,-3.2647058823529402 Q 31.948529411764703,-8.26470588235294 42.19117647058823,-14.235294117647058">
+                        </path>
+                        <path class="leaf-vein2" fill="none" stroke="rgb(190,242,100)" stroke-width="1.3"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 41.411764705882355,-4.3823529411764675 Q 51.19117647058823,-8.382352941176467 60.970588235294116,-11.352941176470587">
+                        </path>
+                        <path class="leaf-vein3" fill="none" stroke="rgb(190,242,100)" stroke-width="1.4"
+                            stroke-linecap="round" opacity="0.6"
+                            d="M 27.705882352941178,-2.970588235294116 Q 38.26470588235294,9.323529411764707 48.8235294117647,9.323529411764707">
+                        </path>
+
+                    </g>
+                </g>
+
+                <!-- 7. FLOWER HEAD / BUD & EXPRESSIVE PIXAR FACE (Attached to Stem Tip) -->
+                <g id="flowerHeadRoot"
+                    transform="translate(227.70374837569966, 140.27495823841403) rotate(-2.056842367563375) scale(0.9750000000000001)"
+                    filter="url(#dropShadow3D)">
+
+                    <!-- Green Sepals / Calyx Base (Always visible under flower/bud so it looks like a real botanical head) -->
+                    <g id="calyxGroup">
+                        <path d="M -28,10 Q -15,25 0,18 Q 15,25 28,10 Q 14,-4 0,6 Q -14,-4 -28,10 Z"
+                            fill="url(#leafFrontGrad)"></path>
+                        <path d="M -18,14 Q -8,28 0,20 Q 8,28 18,14" fill="none" stroke="rgba(255,255,255,0.3)"
+                            stroke-width="1.5" stroke-linecap="round"></path>
+                    </g>
+
+                    <!-- OUTER RING OF 12 INDIVIDUAL 3D PETALS (Unfurl dynamically, or droop as wilted petals) -->
+                    <g id="outerPetalsContainer">
+                        <g
+                            transform="translate(0, -6) rotate(-1.1418792975573808) scale(0.4897169371291912, 0.5323010186186861)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(29.844359606198374) scale(0.4559693352209492, 0.4956188426314665)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(60.973693570242894) scale(0.4897169371291912, 0.5323010186186861)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(91.20781815622406) scale(0.4559693352209492, 0.4956188426314665)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(120.33148029951164) scale(0.4897169371291912, 0.5323010186186861)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(149.15038098412793) scale(0.4559693352209492, 0.4956188426314665)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(178.7504174737182) scale(0.4897169371291912, 0.5323010186186861)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(209.49931437522685) scale(0.4559693352209492, 0.4956188426314665)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(240.7085393311219) scale(0.4897169371291912, 0.5323010186186861)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(271.26633649358) scale(0.4559693352209492, 0.4956188426314665)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(300.6598697238506) scale(0.4897169371291912, 0.5323010186186861)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(329.4467217731581) scale(0.4559693352209492, 0.4956188426314665)">
+                            <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)">
+                            </path>
+                            <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                        </g>
+                    </g>
+
+                    <!-- INNER RING OF 12 INDIVIDUAL 3D PETALS -->
+                    <g id="innerPetalsContainer">
+                        <g
+                            transform="translate(0, -6) rotate(15.875664939737675) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(45.87948624570438) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(75.0747119533291) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(104.20124783561488) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(134.062152774202) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(164.78531012708373) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(195.7058523590316) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(225.97743718729075) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(255.35037077323733) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(284.4011750860871) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(314.00253626316584) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                        <g
+                            transform="translate(0, -6) rotate(344.52096099985016) scale(0.35851851851851857, 0.38703703703703707)">
+                            <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)">
+                            </path>
+                        </g>
+                    </g>
+
+                    <!-- CLOSED / SLEEPING / OPENING BUD SHELL (Wraps around head when wilted/budding, peels open as it blooms) -->
+                    <g id="budShellGroup" display="inline" opacity="0.9285714285714286">
+                        <path id="budCenterPetal" d="M 0,14 C -24,2 -22,-32 0,-44 C 22,-32 24,2 0,14 Z"
+                            fill="url(#petalOuterGrad)" opacity="0.85" transform="scale(0.6378787878787878)"></path>
+                        <path id="budLeftSepal" d="M -3,16 C -30,6 -32,-24 -8,-40 C -14,-14 -10,4 -3,16 Z"
+                            fill="url(#leafFrontGrad)" transform="rotate(-47.57575757575758, -4, 12)"></path>
+                        <path id="budRightSepal" d="M 3,16 C 30,6 32,-24 8,-40 C 14,-14 10,4 3,16 Z"
+                            fill="url(#leafFrontGrad)" transform="rotate(47.57575757575758, 4, 12)"></path>
+                    </g>
+
+                    <!-- 3D SPHERICAL FLOWER DISC / HEAD WITH PIXAR-STYLE FACE -->
+                    <g id="flowerFaceDisc">
+                        <!-- Main Golden/Greenish-Amber Cushion Disc -->
+                        <circle id="headSphere" cx="0" cy="-6" r="28" fill="url(#flowerDiscGrad)"></circle>
+                        <!-- Textured Seed Rim Dots -->
+                        <circle cx="0" cy="-6" r="25" fill="none" stroke="rgba(120, 53, 15, 0.28)" stroke-width="2.5"
+                            stroke-dasharray="2 5"></circle>
+                        <!-- Top 3D Specular Gloss on Head -->
+                        <ellipse cx="-8" cy="-21" rx="12" ry="6" fill="rgba(255, 255, 255, 0.35)"
+                            transform="rotate(-18 -8 -21)"></ellipse>
+
+                        <!-- INTERACTIVE EYE-TRACKING GROUP (Shifts slightly toward mouse cursor!) -->
+                        <g id="eyeTrackingGroup" transform="translate(0.01942573323679085, -6.015188007581173)">
+
+                            <!-- Rosy 3D Blush Cheeks -->
+                            <ellipse id="blushL" cx="-16" cy="5" rx="5.5" ry="3.2" fill="#f43f5e" opacity="0.549">
+                            </ellipse>
+                            <ellipse id="blushR" cx="16" cy="5" rx="5.5" ry="3.2" fill="#f43f5e" opacity="0.549">
+                            </ellipse>
+
+                            <!-- OPEN GLOSSY 3D EYES (Visible in normal/sad/happy states) -->
+                            <g id="openEyesGroup" display="inline">
+                                <!-- Left Eye -->
+                                <g transform="translate(-11, -3)">
+                                    <circle cx="0" cy="0" r="5.8" fill="url(#eyeIrisGrad)"></circle>
+                                    <!-- Big Glossy Catchlight -->
+                                    <circle cx="-1.8" cy="-2" r="2.2" fill="#ffffff"></circle>
+                                    <!-- Secondary Bottom Catchlight -->
+                                    <circle cx="1.8" cy="2" r="1.1" fill="#ffffff" opacity="0.85"></circle>
+                                    <!-- Watery Tear Gloss (Visible when sad < 35%) -->
+                                    <ellipse id="wateryTearL" cx="0" cy="4.8" rx="4.5" ry="2" fill="#38bdf8"
+                                        opacity="0"></ellipse>
+                                </g>
+                                <!-- Right Eye -->
+                                <g transform="translate(11, -3)">
+                                    <circle cx="0" cy="0" r="5.8" fill="url(#eyeIrisGrad)"></circle>
+                                    <circle cx="-1.8" cy="-2" r="2.2" fill="#ffffff"></circle>
+                                    <circle cx="1.8" cy="2" r="1.1" fill="#ffffff" opacity="0.85"></circle>
+                                    <ellipse id="wateryTearR" cx="0" cy="4.8" rx="4.5" ry="2" fill="#38bdf8"
+                                        opacity="0"></ellipse>
+                                </g>
+                            </g>
+
+                            <!-- JOYFUL HAPPY ARC EYES (Visible during blink or extreme joy bounce) -->
+                            <g id="happyArcEyesGroup" display="none" stroke="#1e293b" stroke-width="2.8" fill="none"
+                                stroke-linecap="round">
+                                <path d="M -16,-2 Q -11,-9 -6,-2"></path>
+                                <path d="M 6,-2 Q 11,-9 16,-2"></path>
+                            </g>
+
+                            <!-- DYNAMIC EYELIDS / EYEBROWS (Morph from sad/worried to cheerful) -->
+                            <path id="eyebrowL" d="M -16,-10.85 Q -11,-13.95 -6,-11.049999999999999" fill="none"
+                                stroke="#451a03" stroke-width="2.2" stroke-linecap="round"></path>
+                            <path id="eyebrowR" d="M 6,-11.049999999999999 Q 11,-13.95 16,-10.85" fill="none"
+                                stroke="#451a03" stroke-width="2.2" stroke-linecap="round"></path>
+
+                            <!-- DYNAMIC MOUTH (Morphs smoothly from trembling frown to joyful open smile) -->
+                            <path id="mouthOuter" d="M -7,5 Q 0,10.05 7,5" fill="none" stroke="#451a03"
+                                stroke-width="2.6" stroke-linecap="round"></path>
+                            <!-- Open Joyful Mouth Cavity & Tongue (Scales in at >65% Vitality) -->
+                            <g id="mouthOpenGroup" transform="translate(0, 4.5) scale(0.08571428571428572)">
+                                <path d="M -8,0 Q 0,14 8,0 Z" fill="#881337"></path>
+                                <path d="M -5,5 Q 0,2 5,5 Q 0,11 -5,5 Z" fill="#fb7185"></path>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+
+                <!-- 8. FRONT TERRACOTTA POT BODY & 3D RIM (Layered in front of stem base so plant grows from inside pot) -->
+                <g id="potFrontGroup" filter="url(#dropShadow3D)">
+                    <!-- Main Tapered Terracotta Pot Body -->
+                    <path
+                        d="M 152,314 L 308,314 L 284,414 C 281,422 273,426 264,426 L 196,426 C 187,426 179,422 176,414 Z"
+                        fill="url(#terracottaBody)"></path>
+
+                    <!-- Subtle Decorative Embossed Ring on Pot -->
+                    <path d="M 164,364 Q 230,376 296,364" fill="none" stroke="rgba(124, 45, 18, 0.45)" stroke-width="3">
+                    </path>
+                    <path d="M 164,366 Q 230,378 296,366" fill="none" stroke="rgba(253, 186, 116, 0.35)"
+                        stroke-width="2"></path>
+
+                    <!-- 3D Cylindrical Left Specular Highlight on Pot Body -->
+                    <path d="M 168,328 L 188,412" fill="none" stroke="rgba(255, 237, 213, 0.32)" stroke-width="10"
+                        stroke-linecap="round"></path>
+
+                    <!-- Front Curved Pot Lip / Rim (Covers the front edge of soil) -->
+                    <path
+                        d="M 140,304 C 140,297 146,294 154,294 C 205,304 255,304 306,294 C 314,294 320,297 320,304 L 318,320 C 317,326 311,329 304,330 C 255,340 205,340 156,330 C 149,329 143,326 142,320 Z"
+                        fill="url(#terracottaRim)"></path>
+
+                    <!-- Crisp Rim Specular Highlight -->
+                    <path d="M 152,304 Q 230,315 308,304" fill="none" stroke="rgba(255, 255, 255, 0.45)"
+                        stroke-width="3" stroke-linecap="round"></path>
+                </g>
+
+                <!-- 9. ANIMATED 3D BUTTERFLY (Flutters in & orbits flower when Vitality > 80%) -->
+                <g id="butterflyGroup" transform="translate(360, 80) scale(0)" opacity="0">
+                    <g id="butterflyWings">
+                        <!-- Upper Wing -->
+                        <path d="M 0,0 C -18,-24 -34,-12 -22,4 C -14,10 -4,4 0,0 Z" fill="#f59e0b" stroke="#1e293b"
+                            stroke-width="1.5"></path>
+                        <path d="M 0,0 C 18,-24 34,-12 22,4 C 14,10 4,4 0,0 Z" fill="#fbbf24" stroke="#1e293b"
+                            stroke-width="1.5"></path>
+                        <!-- Wing Spots -->
+                        <circle cx="-15" cy="-7" r="3" fill="#fef08a"></circle>
+                        <circle cx="15" cy="-7" r="3" fill="#fef08a"></circle>
+                        <!-- Lower Wing -->
+                        <path d="M 0,2 C -16,6 -22,22 -8,20 C -2,18 0,8 0,2 Z" fill="#fb7185" stroke="#1e293b"
+                            stroke-width="1.5"></path>
+                        <path d="M 0,2 C 16,6 22,22 8,20 C 2,18 0,8 0,2 Z" fill="#f43f5e" stroke="#1e293b"
+                            stroke-width="1.5"></path>
+                    </g>
+                    <!-- Butterfly Body -->
+                    <ellipse cx="0" cy="4" rx="2.2" ry="9" fill="#1e293b"></ellipse>
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // ============================================================================
+            // 1. PROCEDURALLY GENERATE 24 LAYERED 3D PETALS IN SVG
+            // ============================================================================
+            const outerPetalsContainer = document.getElementById('outerPetalsContainer');
+            const innerPetalsContainer = document.getElementById('innerPetalsContainer');
+            const NUM_PETALS = 12;
+            const outerPetalEls = [];
+            const innerPetalEls = [];
+
+            for (let i = 0; i < NUM_PETALS; i++) {
+                const angle = (i * 360) / NUM_PETALS;
+                const outerG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                outerG.innerHTML = `
+                    <path d="M 0,0 C -13,-16 -17,-48 0,-64 C 17,-48 13,-16 0,0 Z" fill="url(#petalOuterGrad)" />
+                    <path d="M 0,-8 L 0,-54" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" />
+                `;
+                outerPetalsContainer.appendChild(outerG);
+                outerPetalEls.push({ el: outerG, baseAngle: angle, index: i });
+
+                const innerAngle = angle + (180 / NUM_PETALS);
+                const innerG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                innerG.innerHTML = `
+                    <path d="M 0,0 C -11,-14 -14,-40 0,-52 C 14,-40 11,-14 0,0 Z" fill="url(#petalInnerGrad)" />
+                `;
+                innerPetalsContainer.appendChild(innerG);
+                innerPetalEls.push({ el: innerG, baseAngle: innerAngle, index: i });
+            }
+
+            // ============================================================================
+            // 2. DOM REFERENCES & SPRING PHYSICS STATE
+            // ============================================================================
+            const stageContainer = document.getElementById('stageContainer');
+
+            // SVG Dynamic Elements
+            const mainStemPath = document.getElementById('mainStemPath');
+            const stemHighlightPath = document.getElementById('stemHighlightPath');
+            const stemStop1 = document.getElementById('stemStop1');
+            const stemStop2 = document.getElementById('stemStop2');
+            const stemStop3 = document.getElementById('stemStop3');
+
+            const leafFStop1 = document.getElementById('leafFStop1');
+            const leafFStop2 = document.getElementById('leafFStop2');
+            const leafFStop3 = document.getElementById('leafFStop3');
+            const leafBStop1 = document.getElementById('leafBStop1');
+            const leafBStop2 = document.getElementById('leafBStop2');
+
+            const soilMound = document.getElementById('soilMound');
+            const soilCracksGroup = document.getElementById('soilCracksGroup');
+            const fallenDryLeavesGroup = document.getElementById('fallenDryLeavesGroup');
+            const soilMossGroup = document.getElementById('soilMossGroup');
+            const sunGodRays = document.getElementById('sunGodRays');
+
+            const leafSlots = {
+                frontL1: document.getElementById('leafFrontL1'),
+                frontR1: document.getElementById('leafFrontR1'),
+                frontL2: document.getElementById('leafFrontL2'),
+                frontR2: document.getElementById('leafFrontR2'),
+                frontL3: document.getElementById('leafFrontL3'),
+                frontR3: document.getElementById('leafFrontR3'),
+                backL1: document.getElementById('leafBackL1'),
+                backR1: document.getElementById('leafBackR1'),
+                backL2: document.getElementById('leafBackL2'),
+                backR2: document.getElementById('leafBackR2')
+            };
+
+            // Build morphable SVG sub-elements inside each leaf slot so leaves can physically curl & hang when wilted!
+            const morphLeaves = {};
+            Object.keys(leafSlots).forEach((key) => {
+                const container = leafSlots[key];
+                const isBack = key.startsWith('back');
+                const hasDew = (key === 'frontL1' || key === 'frontR1' || key === 'frontL2');
+                container.innerHTML = `
+                    <path class="leaf-blade" fill="url(#${isBack ? 'leafBackGrad' : 'leafFrontGrad'})" />
+                    <path class="leaf-dry-tip" fill="url(#dryLeafTipGrad)" opacity="0" />
+                    <path class="leaf-highlight" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" stroke-linecap="round" />
+                    <path class="leaf-midrib" fill="none" stroke="#bef264" stroke-width="2.5" stroke-linecap="round" opacity="0.78" />
+                    <path class="leaf-vein1" fill="none" stroke="#bef264" stroke-width="1.4" stroke-linecap="round" opacity="0.6" />
+                    <path class="leaf-vein2" fill="none" stroke="#bef264" stroke-width="1.3" stroke-linecap="round" opacity="0.6" />
+                    <path class="leaf-vein3" fill="none" stroke="#bef264" stroke-width="1.4" stroke-linecap="round" opacity="0.6" />
+                    ${hasDew ? `<circle class="leaf-dew" cx="0" cy="0" r="4" fill="url(#dewdropGrad)" opacity="0" />` : ''}
+                `;
+                morphLeaves[key] = {
+                    group: container,
+                    blade: container.querySelector('.leaf-blade'),
+                    dryTip: container.querySelector('.leaf-dry-tip'),
+                    highlight: container.querySelector('.leaf-highlight'),
+                    midrib: container.querySelector('.leaf-midrib'),
+                    vein1: container.querySelector('.leaf-vein1'),
+                    vein2: container.querySelector('.leaf-vein2'),
+                    vein3: container.querySelector('.leaf-vein3'),
+                    dew: container.querySelector('.leaf-dew')
+                };
+            });
+
+            const flowerHeadRoot = document.getElementById('flowerHeadRoot');
+            const budShellGroup = document.getElementById('budShellGroup');
+            const budLeftSepal = document.getElementById('budLeftSepal');
+            const budRightSepal = document.getElementById('budRightSepal');
+            const budCenterPetal = document.getElementById('budCenterPetal');
+            const flowerFaceDisc = document.getElementById('flowerFaceDisc');
+
+            // Face Elements
+            const eyeTrackingGroup = document.getElementById('eyeTrackingGroup');
+            const openEyesGroup = document.getElementById('openEyesGroup');
+            const happyArcEyesGroup = document.getElementById('happyArcEyesGroup');
+            const wateryTearL = document.getElementById('wateryTearL');
+            const wateryTearR = document.getElementById('wateryTearR');
+            const eyebrowL = document.getElementById('eyebrowL');
+            const eyebrowR = document.getElementById('eyebrowR');
+            const mouthOuter = document.getElementById('mouthOuter');
+            const mouthOpenGroup = document.getElementById('mouthOpenGroup');
+            const blushL = document.getElementById('blushL');
+            const blushR = document.getElementById('blushR');
+            const butterflyGroup = document.getElementById('butterflyGroup');
+            const butterflyWings = document.getElementById('butterflyWings');
+
+            // Physics & Animation State
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('embed') === 'true') {
+                document.body.classList.add('is-embedded');
+            }
+            const initialProgress = parseFloat(urlParams.get('progress') || urlParams.get('vitality') || '0');
+            const initialVal = !isNaN(initialProgress) ? clamp(initialProgress, 0, 100) : 0;
+
+            const state = {
+                targetVal: initialVal,
+                currentVal: initialVal,
+                velVal: 0,
+                windSway: 0,
+                windVel: 0,
+                headBounce: 0,
+                headBounceVel: 0,
+                mouseX: 0,
+                mouseY: 0,
+                smoothMouseX: 0,
+                smoothMouseY: 0,
+                isBlinking: false,
+                joyBlinkTimer: 0,
+                time: 0
+            };
+
+            window.addEventListener('message', (event) => {
+                if (event.data && (event.data.type === 'SET_STUDY_PROGRESS' || event.data.type === 'SET_VITALITY')) {
+                    const pct = typeof event.data.percentage === 'number'
+                        ? event.data.percentage
+                        : typeof event.data.vitality === 'number'
+                        ? event.data.vitality
+                        : null;
+                    if (pct !== null) {
+                        state.targetVal = clamp(pct, 0, 100);
+                    }
+                }
+            });
+
+            // ============================================================================
+            // 3. MATH & COLOR INTERPOLATION HELPERS
+            // ============================================================================
+            function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+            function lerp(a, b, t) { return a + (b - a) * clamp(t, 0, 1); }
+
+            function lerpHexColor(h1, h2, t) {
+                t = clamp(t, 0, 1);
+                const c1 = parseInt(h1.slice(1), 16);
+                const c2 = parseInt(h2.slice(1), 16);
+                const r = Math.round(lerp((c1 >> 16) & 255, (c2 >> 16) & 255, t));
+                const g = Math.round(lerp((c1 >> 8) & 255, (c2 >> 8) & 255, t));
+                const b = Math.round(lerp(c1 & 255, c2 & 255, t));
+                return `rgb(${r},${g},${b})`;
+            }
+
+            // Evaluate point & tangent angle on a Cubic Bezier curve at parameter u (0..1)
+            function getCubicBezierPointAndAngle(u, p0, p1, p2, p3) {
+                const mu = 1 - u;
+                const mu2 = mu * mu;
+                const mu3 = mu2 * mu;
+                const u2 = u * u;
+                const u3 = u2 * u;
+
+                const x = mu3 * p0.x + 3 * mu2 * u * p1.x + 3 * mu * u2 * p2.x + u3 * p3.x;
+                const y = mu3 * p0.y + 3 * mu2 * u * p1.y + 3 * mu * u2 * p2.y + u3 * p3.y;
+
+                // Derivative for tangent vector
+                const dx = 3 * mu2 * (p1.x - p0.x) + 6 * mu * u * (p2.x - p1.x) + 3 * u2 * (p3.x - p2.x);
+                const dy = 3 * mu2 * (p1.y - p0.y) + 6 * mu * u * (p2.y - p1.y) + 3 * u2 * (p3.y - p2.y);
+                // Angle relative to straight-up vertical stem (0 deg when pointing straight up)
+                const tangentDeg = Math.atan2(dx, -dy) * (180 / Math.PI);
+
+                return { x, y, tangentDeg };
+            }
+
+            // Morph individual leaf geometry from Wilted/Curled/Drooping (h=0) to Wide/Perky/Lush (h=1)
+            function updateLeafGeometry(mLeaf, isLeft, hydration, isBackLayer) {
+                const s = isLeft ? -1 : 1;
+                const h = clamp(hydration, 0, 1);
+
+                // At h=0 (wilted): Leaf arches out slightly then hangs heavily downward with an inward curled, wavy tip!
+                // At h=1 (healthy): Leaf reaches out wide and perky with full volume.
+                const topC1x = s * lerp(18, 20, h);
+                const topC1y = lerp(-4, -27, h);
+                const topC2x = s * lerp(48, 60, h);
+                const topC2y = lerp(16, -30, h);
+                const tipX = s * lerp(64, 86, h);
+                const tipY = lerp(54, -6, h); // Hangs down to +54px when wilted!
+                const botC1x = s * lerp(42, 68, h);
+                const botC1y = lerp(46, 22, h);
+                const botC2x = s * lerp(20, 30, h);
+                const botC2y = lerp(18, 24, h);
+
+                const bladeD = `M 0,0 C ${topC1x},${topC1y} ${topC2x},${topC2y} ${tipX},${tipY} C ${botC1x},${botC1y} ${botC2x},${botC2y} 0,0 Z`;
+                mLeaf.blade.setAttribute('d', bladeD);
+
+                // Crispy browned leaf tip overlay when wilted (fades out completely above 42%)
+                const dryOpacity = isBackLayer ? 0 : clamp(1 - (h / 0.42), 0, 0.88);
+                mLeaf.dryTip.setAttribute('opacity', dryOpacity);
+                if (dryOpacity > 0.01) {
+                    const midTopX = s * lerp(46, 58, h);
+                    const midTopY = lerp(22, -18, h);
+                    const midBotX = s * lerp(38, 54, h);
+                    const midBotY = lerp(36, 10, h);
+                    mLeaf.dryTip.setAttribute('d', `M ${midTopX},${midTopY} Q ${s * 56},${lerp(36, -12, h)} ${tipX},${tipY} Q ${s * 50},${lerp(46, 8, h)} ${midBotX},${midBotY} Z`);
+                }
+
+                // Specular top rim highlight
+                mLeaf.highlight.setAttribute('d', `M ${s * 3},-1 C ${topC1x},${topC1y + 2} ${topC2x},${topC2y + 2} ${tipX * 0.93},${tipY * 0.93}`);
+
+                // Central Midrib Vein following the droop curve
+                const midCtrlX = s * lerp(36, 42, h);
+                const midCtrlY = lerp(14, -8, h);
+                mLeaf.midrib.setAttribute('d', `M 0,0 Q ${midCtrlX},${midCtrlY} ${tipX * 0.92},${tipY * 0.92}`);
+                const veinColor = lerpHexColor('#d97706', '#bef264', clamp(h * 1.4, 0, 1));
+                mLeaf.midrib.setAttribute('stroke', veinColor);
+
+                // Lateral Veins
+                const v1StartX = s * lerp(18, 22, h);
+                const v1StartY = lerp(6, -4, h);
+                const v1EndX = s * lerp(32, 43, h);
+                const v1EndY = lerp(8, -16, h);
+                mLeaf.vein1.setAttribute('d', `M ${v1StartX},${v1StartY} Q ${(v1StartX + v1EndX) * 0.5},${v1StartY - 5} ${v1EndX},${v1EndY}`);
+                mLeaf.vein1.setAttribute('stroke', veinColor);
+
+                const v2StartX = s * lerp(34, 42, h);
+                const v2StartY = lerp(16, -6, h);
+                const v2EndX = s * lerp(48, 62, h);
+                const v2EndY = lerp(22, -14, h);
+                mLeaf.vein2.setAttribute('d', `M ${v2StartX},${v2StartY} Q ${(v2StartX + v2EndX) * 0.5},${v2StartY - 4} ${v2EndX},${v2EndY}`);
+                mLeaf.vein2.setAttribute('stroke', veinColor);
+
+                const v3StartX = s * lerp(24, 28, h);
+                const v3StartY = lerp(10, -4, h);
+                const v3EndX = s * lerp(34, 50, h);
+                const v3EndY = lerp(26, 8, h);
+                mLeaf.vein3.setAttribute('d', `M ${v3StartX},${v3StartY} Q ${(v3StartX + v3EndX) * 0.5},${v3EndY} ${v3EndX},${v3EndY}`);
+                mLeaf.vein3.setAttribute('stroke', veinColor);
+
+                // Position Dewdrop on healthy leaf blade
+                if (mLeaf.dew) {
+                    const dewOp = clamp((h - 0.55) / 0.3, 0, 1);
+                    mLeaf.dew.setAttribute('opacity', dewOp);
+                    mLeaf.dew.setAttribute('cx', s * 48);
+                    mLeaf.dew.setAttribute('cy', lerp(20, -3, h));
+                }
+            }
+
+            // ============================================================================
+            // 4. HTML5 CANVAS PARTICLE SYSTEM (Water Splashes, Rain, Golden Pollen)
+            // ============================================================================
+            const fxCanvas = document.getElementById('fxCanvas');
+            const ctx = fxCanvas.getContext('2d');
+            let particles = [];
+
+            function resizeCanvas() {
+                const rect = stageContainer.getBoundingClientRect();
+                fxCanvas.width = rect.width;
+                fxCanvas.height = rect.height;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function spawnWaterSplash(originX, originY, count = 18) {
+                for (let i = 0; i < count; i++) {
+                    const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+                    const speed = 2.5 + Math.random() * 5.5;
+                    particles.push({
+                        type: 'water',
+                        x: originX + (Math.random() - 0.5) * 30,
+                        y: originY + (Math.random() - 0.5) * 20,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        r: 3 + Math.random() * 4,
+                        alpha: 1,
+                        life: 0,
+                        maxLife: 45 + Math.random() * 20
+                    });
+                }
+            }
+
+            function spawnSunlightSparkles(originX, originY, count = 14) {
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        type: 'pollen',
+                        x: originX + (Math.random() - 0.5) * 140,
+                        y: originY + (Math.random() - 0.5) * 100,
+                        vx: (Math.random() - 0.5) * 1.2,
+                        vy: -0.8 - Math.random() * 1.5,
+                        r: 2.5 + Math.random() * 3.5,
+                        alpha: 1,
+                        life: 0,
+                        maxLife: 65 + Math.random() * 35
+                    });
+                }
+            }
+
+            function updateAndDrawParticles(tNorm) {
+                ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+                // Ambient Continuous Particles based on Vitality
+                if (tNorm < 0.28 && Math.random() < 0.22) {
+                    // Gloomy drizzle drops when wilted
+                    particles.push({
+                        type: 'rain',
+                        x: Math.random() * fxCanvas.width,
+                        y: -10,
+                        vx: -0.5,
+                        vy: 6 + Math.random() * 3,
+                        r: 1.5,
+                        alpha: 0.45,
+                        life: 0,
+                        maxLife: 80
+                    });
+                } else if (tNorm > 0.72 && Math.random() < 0.18) {
+                    // Floating golden pollen motes when blooming
+                    particles.push({
+                        type: 'pollen',
+                        x: fxCanvas.width * 0.25 + Math.random() * fxCanvas.width * 0.5,
+                        y: fxCanvas.height * 0.75,
+                        vx: (Math.random() - 0.5) * 0.6,
+                        vy: -0.6 - Math.random() * 0.8,
+                        r: 2 + Math.random() * 2.5,
+                        alpha: 0.85,
+                        life: 0,
+                        maxLife: 110
+                    });
+                }
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.life++;
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.type === 'water') {
+                        p.vy += 0.24; // gravity
+                        p.alpha = 1 - (p.life / p.maxLife);
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha})`;
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                        // White specular dot on droplet
+                        ctx.beginPath();
+                        ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha * 0.9})`;
+                        ctx.arc(p.x - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.35, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    } else if (p.type === 'pollen') {
+                        p.vx += Math.sin(state.time * 3 + i) * 0.02;
+                        const fade = Math.sin((p.life / p.maxLife) * Math.PI);
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.shadowColor = '#facc15';
+                        ctx.shadowBlur = 8;
+                        ctx.fillStyle = `rgba(254, 240, 138, ${fade * p.alpha})`;
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    } else if (p.type === 'rain') {
+                        ctx.save();
+                        ctx.strokeStyle = `rgba(148, 163, 184, ${p.alpha})`;
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p.x + p.vx * 2, p.y + p.vy * 1.8);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    if (p.life >= p.maxLife || p.y > fxCanvas.height + 20) {
+                        particles.splice(i, 1);
+                    }
+                }
+            }
+
+            // ============================================================================
+            // 5. MAIN 60FPS PROCEDURAL BOTANICAL & PHYSICS RENDER LOOP
+            // ============================================================================
+            function updateStatusUI(val) {
+                if (val <= 20) {
+                    stageContainer.style.background = 'linear-gradient(180deg, #cbd5e1 0%, #e2e8f0 65%, #f1f5f9 100%)';
+                } else if (val <= 45) {
+                    stageContainer.style.background = 'linear-gradient(180deg, #e0f2fe 0%, #fef3c7 70%, #fde68a 100%)';
+                } else if (val <= 74) {
+                    stageContainer.style.background = 'linear-gradient(180deg, #dbeafe 0%, #ecfccb 65%, #fef9c3 100%)';
+                } else if (val <= 88) {
+                    stageContainer.style.background = 'linear-gradient(180deg, #bae6fd 0%, #dcfce7 60%, #fef08a 100%)';
+                } else {
+                    stageContainer.style.background = 'linear-gradient(180deg, #fef9c3 0%, #dcfce7 55%, #bbf7d0 100%)';
+                }
+            }
+
+            // Automatic periodic eye blinking
+            setInterval(() => {
+                if (state.currentVal > 20) {
+                    state.isBlinking = true;
+                    setTimeout(() => { state.isBlinking = false; }, 160);
+                }
+            }, 3800);
+
+            function animateFrame() {
+                state.time += 0.016;
+
+                // 1. Spring Physics for Vitality Value
+                const valForce = (state.targetVal - state.currentVal) * 0.12;
+                state.velVal = (state.velVal + valForce) * 0.78;
+                state.currentVal += state.velVal;
+
+                // Feed slider velocity into natural stem sway impulse
+                state.windVel += state.velVal * 0.12;
+
+                // 2. Spring Physics for Wind Sway & Head Bounce
+                const ambientBreeze = Math.sin(state.time * 1.9) * (1.8 + (state.currentVal / 100) * 2.5);
+                const windForce = (ambientBreeze - state.windSway) * 0.06;
+                state.windVel = (state.windVel + windForce) * 0.88;
+                state.windSway += state.windVel;
+
+                const bounceForce = (0 - state.headBounce) * 0.15;
+                state.headBounceVel = (state.headBounceVel + bounceForce) * 0.82;
+                state.headBounce += state.headBounceVel;
+
+                // Smooth mouse tracking
+                state.smoothMouseX += (state.mouseX - state.smoothMouseX) * 0.1;
+                state.smoothMouseY += (state.mouseY - state.smoothMouseY) * 0.1;
+
+                const val = clamp(state.currentVal, 0, 100);
+                const t = val / 100; // 0.0 to 1.0
+
+                updateStatusUI(val);
+
+                // 3. Natural Botanical Color Palette Transition:
+                // Muted Olive-Sage with Ochre/Brown edges (0%) -> Fresh Lime Green (45%) -> Deep Lush Emerald (100%)
+                if (t < 0.45) {
+                    const k = t / 0.45;
+                    stemStop1.setAttribute('stop-color', lerpHexColor('#a3a15c', '#bef264', k));
+                    stemStop2.setAttribute('stop-color', lerpHexColor('#6b7032', '#65a30d', k));
+                    stemStop3.setAttribute('stop-color', lerpHexColor('#3f3f1d', '#365314', k));
+
+                    leafFStop1.setAttribute('stop-color', lerpHexColor('#b59e42', '#bef264', k));
+                    leafFStop2.setAttribute('stop-color', lerpHexColor('#747833', '#65a30d', k));
+                    leafFStop3.setAttribute('stop-color', lerpHexColor('#4a3f19', '#365314', k));
+
+                    leafBStop1.setAttribute('stop-color', lerpHexColor('#7c7634', '#4ade80', k));
+                    leafBStop2.setAttribute('stop-color', lerpHexColor('#47451d', '#15803d', k));
+                } else {
+                    const k = (t - 0.45) / 0.55;
+                    stemStop1.setAttribute('stop-color', lerpHexColor('#bef264', '#86efac', k));
+                    stemStop2.setAttribute('stop-color', lerpHexColor('#65a30d', '#16a34a', k));
+                    stemStop3.setAttribute('stop-color', lerpHexColor('#365314', '#064e3b', k));
+
+                    leafFStop1.setAttribute('stop-color', lerpHexColor('#bef264', '#a3e635', k));
+                    leafFStop2.setAttribute('stop-color', lerpHexColor('#65a30d', '#16a34a', k));
+                    leafFStop3.setAttribute('stop-color', lerpHexColor('#365314', '#14532d', k));
+
+                    leafBStop1.setAttribute('stop-color', lerpHexColor('#4ade80', '#22c55e', k));
+                    leafBStop2.setAttribute('stop-color', lerpHexColor('#15803d', '#064e3b', k));
+                }
+
+                // 4. Soil Moisture, Cracks, Fallen Dry Leaves & Moss Transition
+                soilMound.setAttribute('fill', lerpHexColor('#9c7a54', '#3b2314', t));
+                soilCracksGroup.setAttribute('opacity', clamp(1 - (t / 0.35), 0, 0.85));
+                // Fallen dry leaves clearly rest on dry soil at 0%-35% and shrink/fade as hydrated
+                const fallenOp = clamp(1 - (t / 0.38), 0, 1);
+                fallenDryLeavesGroup.setAttribute('opacity', fallenOp);
+
+                soilMossGroup.setAttribute('opacity', clamp((t - 0.5) / 0.45, 0, 1));
+                sunGodRays.setAttribute('opacity', clamp((t - 0.55) / 0.45, 0, 0.9));
+
+                // 5. Realistic Botanical Stem Curve (Substantial height even at 0%, arching into a classic thirsty "neck droop")
+                const p0 = { x: 230, y: 312 }; // Root anchored in pot soil
+                const shiver = val < 15 ? Math.sin(state.time * 26) * (1 - val / 15) * 1.1 : 0;
+
+                // Smoothly uncurl stem from a graceful hanging C-arch (0% -> 50%) to tall & proud (50% -> 100%)
+                const wiltFactor = Math.pow(clamp(1 - (t / 0.55), 0, 1), 1.35);
+                const droopX = -66 * wiltFactor; // Bends gracefully toward the left pot rim
+                const cursorTiltX = state.smoothMouseX * 14 * (0.35 + 0.65 * t);
+
+                // Even at 0%, stem rises first before arching over so all leaves have room to hang clearly!
+                const tipX = 230 + droopX + state.windSway + cursorTiltX + shiver;
+                const tipY = lerp(194, 118, Math.pow(t, 0.78)) + state.headBounce + Math.abs(state.windSway) * 0.25;
+
+                // Control Point 1: Rises up out of the pot even when wilted
+                const p1 = {
+                    x: 230 + droopX * 0.08 + state.windSway * 0.25,
+                    y: lerp(225, 245, t)
+                };
+                // Control Point 2: Forms the high arch of the drooping neck at low vitality
+                const p2 = {
+                    x: 230 + droopX * 0.55 - Math.sin(t * Math.PI) * 14 + state.windSway * 0.65,
+                    y: lerp(152, 175, t)
+                };
+                const p3 = { x: tipX, y: tipY };
+
+                const stemD = `M ${p0.x},${p0.y} C ${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`;
+                mainStemPath.setAttribute('d', stemD);
+                stemHighlightPath.setAttribute('d', `M ${p0.x - 1.5},${p0.y} C ${p1.x - 1.5},${p1.y} ${p2.x - 1.5},${p2.y} ${p3.x - 1.5},${p3.y}`);
+                stemHighlightPath.setAttribute('stroke-opacity', clamp((val - 28) / 50, 0, 0.85));
+
+                // 6. Position & Morph Front and Back 3D Leaves Along Stem
+                // Notice: Even at 0%, the main leaves remain 72-80% size (never tiny dots!) and morph into hanging, curled blades
+                function placeAndMorphLeaf(slotKey, u, isLeft, minScaleAtZero, maxScaleAtFull, isBackLayer = false) {
+                    const mLeaf = morphLeaves[slotKey];
+                    const pt = getCubicBezierPointAndAngle(u, p0, p1, p2, p3);
+
+                    // Morph leaf blade geometry based on hydration
+                    const leafHydration = clamp((t - 0.02) / 0.68, 0, 1);
+                    updateLeafGeometry(mLeaf, isLeft, leafHydration, isBackLayer);
+
+                    // Substantial leaf size even at 0% so plant is unmistakably leafy!
+                    const scale = lerp(minScaleAtZero, maxScaleAtFull, t);
+
+                    // Gentle wind flutter
+                    const flutter = Math.sin(state.time * 3.0 + u * 6) * (1.8 + Math.abs(state.windVel) * 2.2);
+
+                    // Attach leaf naturally along stem tangent when healthy, or let gravity pull it downward when wilted
+                    const stemInfluence = pt.tangentDeg * lerp(0.25, 0.55, t);
+                    const perkySpread = isLeft ? lerp(-12, 16, t) : lerp(12, -16, t);
+                    const angle = stemInfluence + perkySpread + state.windSway * 0.4 + (isLeft ? flutter : -flutter);
+
+                    mLeaf.group.setAttribute('transform', `translate(${pt.x}, ${pt.y}) rotate(${angle}) scale(${scale})`);
+                }
+
+                // Back Layer Leaves (Always present at 60%-75% scale for lush botanical volume)
+                placeAndMorphLeaf('backL1', 0.26, true, 0.62, 0.76, true);
+                placeAndMorphLeaf('backR1', 0.32, false, 0.62, 0.76, true);
+                placeAndMorphLeaf('backL2', 0.56, true, 0.54, 0.68, true);
+                placeAndMorphLeaf('backR2', 0.62, false, 0.54, 0.68, true);
+
+                // Front Layer Leaves (Main 6 leaves clearly visible at every single percentage from 0% to 100%)
+                placeAndMorphLeaf('frontL1', 0.22, true, 0.76, 0.94, false);
+                placeAndMorphLeaf('frontR1', 0.27, false, 0.76, 0.94, false);
+                placeAndMorphLeaf('frontL2', 0.48, true, 0.70, 0.88, false);
+                placeAndMorphLeaf('frontR2', 0.53, false, 0.70, 0.88, false);
+                placeAndMorphLeaf('frontL3', 0.74, true, 0.58, 0.74, false);
+                placeAndMorphLeaf('frontR3', 0.79, false, 0.58, 0.74, false);
+
+                // 7. Nodding / Hanging Flower Head & Bud Unfurling
+                // At 0-30%, the flower head nods downward sympathetically like a thirsty sunflower/daisy (-52 deg),
+                // then lifts its head up proudly toward the sky as vitality increases!
+                const nodAngle = lerp(-48, 0, clamp(t / 0.55, 0, 1));
+                const headTilt = nodAngle + state.windSway * 0.9 + state.smoothMouseX * 12;
+                const headScale = lerp(0.78, 1.08, t);
+                flowerHeadRoot.setAttribute('transform', `translate(${p3.x}, ${p3.y}) rotate(${headTilt}) scale(${headScale})`);
+
+                // Bud shell wraps the nodding head at 0%-50% (so it looks like a real closed/wilted botanical bud),
+                // then peels open between 48% and 78%
+                const budOpenProgress = clamp((val - 45) / 33, 0, 1);
+                if (val < 78) {
+                    budShellGroup.setAttribute('display', 'inline');
+                    // Slightly parted at 0% showing a peek of the sleeping bud, then peels wide open after 45%
+                    const sepalAngle = 10 + budOpenProgress * 62;
+                    const budFade = 1 - clamp((val - 64) / 14, 0, 1);
+                    budShellGroup.setAttribute('opacity', budFade);
+                    budLeftSepal.setAttribute('transform', `rotate(${-sepalAngle}, -4, 12)`);
+                    budRightSepal.setAttribute('transform', `rotate(${sepalAngle}, 4, 12)`);
+                    budCenterPetal.setAttribute('transform', `scale(${0.85 - budOpenProgress * 0.35})`);
+                } else {
+                    budShellGroup.setAttribute('display', 'none');
+                }
+
+                // Individual 24 Petals:
+                // Even at 0%-45%, show small drooping/tucked wilted petals around the bud so it unmistakably reads as a flower head!
+                // Then from 50%-100%, unfurl into a full radiant 24-petal bloom.
+                const bloomProgress = clamp((val - 50) / 45, 0, 1);
+                outerPetalEls.forEach(({ el, baseAngle, index }) => {
+                    const stagger = (index % 2) * 0.06;
+                    const pNorm = clamp((bloomProgress - stagger) / (1 - stagger), 0, 1);
+                    // Small 0.28 base scale so wilted bud still has visible tucked petals around its crown
+                    const pScale = 0.26 + 0.74 * (pNorm * (1 + 0.12 * Math.sin(pNorm * Math.PI)));
+                    const pFlutter = Math.sin(state.time * 2.5 + index) * (0.8 + 1.4 * bloomProgress);
+                    el.setAttribute('transform', `translate(0, -6) rotate(${baseAngle + pFlutter}) scale(${pScale * 0.92}, ${pScale})`);
+                });
+
+                innerPetalEls.forEach(({ el, baseAngle, index }) => {
+                    const pNorm = clamp((bloomProgress - 0.1) / 0.9, 0, 1);
+                    const pScale = 0.20 + 0.80 * pNorm;
+                    const pFlutter = Math.cos(state.time * 2.8 + index) * (0.6 + 1.2 * bloomProgress);
+                    el.setAttribute('transform', `translate(0, -6) rotate(${baseAngle + pFlutter}) scale(${pScale * 0.88}, ${pScale * 0.95})`);
+                });
+
+                // 8. Pixar-Style Face Expressions & Cursor Eye Tracking
+                const lookX = clamp(state.smoothMouseX * 4.5, -4.5, 4.5);
+                const lookY = clamp(state.smoothMouseY * 3.5, -3.5, 3.5);
+                eyeTrackingGroup.setAttribute('transform', `translate(${lookX}, ${-6 + lookY})`);
+
+                // Blink or Joy Squint Eyes
+                const showHappyArcs = state.isBlinking || state.joyBlinkTimer > 0 || val > 92;
+                if (state.joyBlinkTimer > 0) state.joyBlinkTimer--;
+
+                openEyesGroup.setAttribute('display', showHappyArcs ? 'none' : 'inline');
+                happyArcEyesGroup.setAttribute('display', showHappyArcs ? 'inline' : 'none');
+
+                // Watery tears in eyes when sad (<38%)
+                const tearOp = clamp(1 - (val / 38), 0, 0.9);
+                wateryTearL.setAttribute('opacity', tearOp);
+                wateryTearR.setAttribute('opacity', tearOp);
+
+                // Eyebrows morph from worried/sad slant to cheerful arch
+                const browSlant = lerp(4, -2, t);
+                const browLift = lerp(-9, -12, t);
+                eyebrowL.setAttribute('d', `M -16,${browLift + browSlant} Q -11,${browLift - 3} -6,${browLift - browSlant}`);
+                eyebrowR.setAttribute('d', `M 6,${browLift - browSlant} Q 11,${browLift - 3} 16,${browLift + browSlant}`);
+
+                // Mouth morphs from frown to big open smile
+                const smileCurve = lerp(-6, 11, t);
+                mouthOuter.setAttribute('d', `M -7,5 Q 0,${5 + smileCurve} 7,5`);
+                const openMouthScale = clamp((val - 62) / 35, 0, 1.15);
+                mouthOpenGroup.setAttribute('transform', `translate(0, 4.5) scale(${openMouthScale})`);
+
+                const blushOp = lerp(0.12, 0.78, t);
+                blushL.setAttribute('opacity', blushOp);
+                blushR.setAttribute('opacity', blushOp);
+
+                // 9. Animated 3D Butterfly (Orbits flower when Vitality > 80%)
+                const bflyProgress = clamp((val - 80) / 15, 0, 1);
+                if (bflyProgress > 0.01) {
+                    const orbitX = p3.x + Math.cos(state.time * 1.6) * 68 + 25;
+                    const orbitY = p3.y - 48 + Math.sin(state.time * 3.2) * 18;
+                    const wingFlap = 0.35 + Math.abs(Math.sin(state.time * 14)) * 0.75;
+                    const bflyTilt = Math.cos(state.time * 1.6) * 18;
+                    butterflyGroup.setAttribute('opacity', bflyProgress);
+                    butterflyGroup.setAttribute('transform', `translate(${orbitX}, ${orbitY}) rotate(${bflyTilt}) scale(${bflyProgress * 0.85})`);
+                    butterflyWings.setAttribute('transform', `scale(${wingFlap}, 1)`);
+                } else {
+                    butterflyGroup.setAttribute('opacity', 0);
+                }
+
+                // 10. Render Overlay Canvas Particles
+                updateAndDrawParticles(t);
+
+                requestAnimationFrame(animateFrame);
+            }
+
+            // ============================================================================
+            // 6. USER INTERACTIONS (Mouse Tracking & Click Splash)
+            // ============================================================================
+            // Mouse Cursor Tracking over Stage
+            stageContainer.addEventListener('mousemove', (e) => {
+                const rect = stageContainer.getBoundingClientRect();
+                const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+                state.mouseX = clamp(normX, -1, 1);
+                state.mouseY = clamp(normY, -1, 1);
+            });
+
+            stageContainer.addEventListener('mouseleave', () => {
+                state.mouseX = 0;
+                state.mouseY = 0;
+            });
+
+            // Click on Stage to Splash Water & Bounce Plant!
+            stageContainer.addEventListener('click', (e) => {
+                const rect = stageContainer.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+
+                spawnWaterSplash(clickX, clickY, 22);
+                state.headBounceVel = 7.5;
+                state.windVel += (Math.random() - 0.5) * 10;
+                state.joyBlinkTimer = 28;
+            });
+
+            // Start 60fps Physics & Botanical Animation Loop
+            requestAnimationFrame(animateFrame);
+        })();
+    </script>
+
+</body>
+
+</html>
